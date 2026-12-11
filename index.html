@@ -1,69 +1,482 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mały Warsztat – serwis rowerowy</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Lab · Pracownia sztucznej inteligencji</title>
+<meta name="description" content="Nova Lab to fikcyjna pracownia AI, która projektuje inteligentne narzędzia, automatyzacje i asystentów dla nowoczesnych zespołów.">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;color:#1f2328;background:#f6f4ef}
-.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem}
-header{background:#1d3b2a;color:#fdfbf6;padding:4.5rem 0 4rem;border-bottom:6px solid #e8a33d}
-.badge{display:inline-block;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid #e8a33d;color:#e8a33d;padding:.25rem .7rem;border-radius:999px;margin-bottom:1.2rem}
-h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.05;font-weight:800;letter-spacing:-.02em}
-h1 span{color:#e8a33d}
-.lead{margin-top:1.2rem;font-size:clamp(1.05rem,2.4vw,1.3rem);max-width:38rem;color:#d9e4dc}
-main{padding:3.5rem 0}
-h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:1.5rem;color:#1d3b2a}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
-.card{background:#fff;border-radius:14px;padding:1.6rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-top:4px solid #e8a33d}
-.card h3{font-size:1.25rem;margin-bottom:.5rem;color:#1d3b2a}
-.icon{width:48px;height:48px;border-radius:50%;background:#1d3b2a;color:#e8a33d;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;margin-bottom:1rem}
-.about{margin-top:3.5rem;background:#fff;border-radius:14px;padding:2rem;border-left:6px solid #1d3b2a}
-.about p{max-width:46rem}
-footer{background:#1d3b2a;color:#d9e4dc;text-align:center;padding:1.8rem 0;font-size:.95rem}
-footer strong{color:#e8a33d}
-@media (max-width:600px){header{padding:3rem 0 2.6rem}main{padding:2.5rem 0}.about{padding:1.4rem}}
+  :root {
+    --bg: #07070d;
+    --text: #eef0ff;
+    --muted: #9aa0c3;
+    --glass: rgba(255, 255, 255, 0.055);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --a1: #7c5cff;
+    --a2: #00d4ff;
+    --a3: #ff4fd8;
+    --radius: 22px;
+    --mx: 50vw;
+    --my: 50vh;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Animowane tło */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top, #12102a 0%, var(--bg) 60%);
+  }
+  .blob {
+    position: absolute;
+    width: 55vmax;
+    height: 55vmax;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.45;
+    mix-blend-mode: screen;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  .blob.b1 { background: var(--a1); top: -20vmax; left: -15vmax; }
+  .blob.b2 { background: var(--a2); bottom: -25vmax; right: -15vmax; animation-duration: 28s; animation-delay: -6s; opacity: 0.3; }
+  .blob.b3 { background: var(--a3); top: 30%; left: 40%; width: 35vmax; height: 35vmax; animation-duration: 32s; animation-delay: -12s; opacity: 0.22; }
+
+  @keyframes drift {
+    0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
+    50%  { transform: translate(10vw, 8vh) scale(1.15) rotate(40deg); }
+    100% { transform: translate(-6vw, 14vh) scale(0.9) rotate(-20deg); }
+  }
+
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+
+  /* Świecenie kursora */
+  .cursor-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgba(124, 92, 255, 0.16), transparent 60%);
+    transition: opacity 0.4s;
+  }
+
+  .container { width: min(1120px, 90vw); margin: 0 auto; position: relative; z-index: 1; }
+
+  /* Nawigacja */
+  nav {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: min(1120px, 92vw);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 22px;
+    background: rgba(12, 12, 24, 0.5);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.02em; text-decoration: none; color: var(--text); }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: conic-gradient(from 180deg, var(--a1), var(--a2), var(--a3), var(--a1));
+    box-shadow: 0 0 18px rgba(124, 92, 255, 0.7);
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { to { filter: hue-rotate(360deg); } }
+  nav ul { display: flex; gap: 26px; list-style: none; }
+  nav a.link { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 0.25s; }
+  nav a.link:hover { color: var(--text); }
+
+  /* Przyciski */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 1rem;
+    transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+  }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(120deg, var(--a1), var(--a2));
+    box-shadow: 0 10px 30px -8px rgba(124, 92, 255, 0.8);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -8px rgba(0, 212, 255, 0.7); }
+  .btn-ghost { color: var(--text); background: var(--glass); border: 1px solid var(--glass-border); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+  .btn-sm { padding: 9px 18px; font-size: 0.9rem; }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 140px 0 80px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 28px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3dffa8; box-shadow: 0 0 10px #3dffa8; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 5.6rem);
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    max-width: 14ch;
+  }
+  .gradient-text {
+    background: linear-gradient(100deg, var(--a2), var(--a1) 45%, var(--a3));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+
+  .lead { color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 56ch; margin: 26px 0 38px; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .stats { display: flex; gap: 46px; margin-top: 64px; flex-wrap: wrap; }
+  .stat strong { display: block; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 0.9rem; }
+
+  /* Sekcje */
+  section { padding: 110px 0; }
+  .eyebrow { color: var(--a2); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.8rem; }
+  h2 { font-size: clamp(2rem, 4.2vw, 3.2rem); letter-spacing: -0.03em; line-height: 1.1; margin: 12px 0 16px; }
+  .section-head { max-width: 640px; margin-bottom: 56px; }
+  .section-head p { color: var(--muted); font-size: 1.08rem; }
+
+  /* Szklane karty */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card {
+    position: relative;
+    padding: 34px 30px;
+    border-radius: var(--radius);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1), border-color 0.35s;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(320px circle at var(--cx, 50%) var(--cy, 50%), rgba(124, 92, 255, 0.22), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s;
+    pointer-events: none;
+  }
+  .card:hover { transform: translateY(-6px); border-color: rgba(124, 92, 255, 0.45); }
+  .card:hover::before { opacity: 1; }
+  .card > * { position: relative; }
+
+  .icon {
+    width: 54px; height: 54px;
+    border-radius: 16px;
+    display: grid; place-items: center;
+    margin-bottom: 24px;
+    background: linear-gradient(140deg, rgba(124,92,255,0.35), rgba(0,212,255,0.2));
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .icon svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { font-size: 1.3rem; margin-bottom: 10px; letter-spacing: -0.01em; }
+  .card p { color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .tags span { font-size: 0.78rem; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); color: #c9cdf0; }
+
+  /* Proces */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; position: relative; }
+  .steps::before {
+    content: "";
+    position: absolute;
+    top: 46px; left: 8%; right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--a1), var(--a2), var(--a3), transparent);
+    opacity: 0.5;
+  }
+  .step .num {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 1.3rem;
+    margin-bottom: 26px;
+    background: #0d0d1c;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 0 0 6px rgba(124,92,255,0.08), 0 0 30px rgba(124,92,255,0.35);
+  }
+  .step .num span { background: linear-gradient(120deg, var(--a2), var(--a3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* CTA */
+  .cta-box {
+    text-align: center;
+    padding: 70px 30px;
+    border-radius: 32px;
+    background:
+      radial-gradient(ellipse at top, rgba(124,92,255,0.3), transparent 60%),
+      var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .cta-box h2 { max-width: 18ch; margin: 12px auto 16px; }
+  .cta-box p { color: var(--muted); max-width: 50ch; margin: 0 auto 32px; }
+
+  /* Stopka */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 44px 0 50px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .foot ul { display: flex; gap: 22px; list-style: none; }
+  .foot a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .foot a:hover { color: var(--text); }
+  .note { margin-top: 18px; font-size: 0.8rem; opacity: 0.7; }
+
+  /* Pojawianie się przy scrollu */
+  .reveal {
+    opacity: 0;
+    transform: translateY(38px);
+    filter: blur(6px);
+    transition: opacity 0.9s cubic-bezier(.2,.8,.2,1), transform 0.9s cubic-bezier(.2,.8,.2,1), filter 0.9s;
+    transition-delay: var(--d, 0s);
+  }
+  .reveal.visible { opacity: 1; transform: none; filter: none; }
+
+  @media (max-width: 860px) {
+    .cards, .steps { grid-template-columns: 1fr; }
+    .steps::before { display: none; }
+    nav ul { display: none; }
+    .stats { gap: 30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; filter: none; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
-<header>
-<div class="wrap">
-<span class="badge">Serwis rowerowy</span>
-<h1>Mały Warsztat.<br><span>Wielka troska</span> o Twój rower.</h1>
-<p class="lead">Naprawiamy, regulujemy i przygotowujemy rowery do jazdy – starannie, bez pośpiechu i z dbałością o każdy detal.</p>
+
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
 </div>
-</header>
-<main>
-<div class="wrap">
-<h2>Nasze usługi</h2>
-<div class="grid">
-<section class="card">
-<div class="icon">1</div>
-<h3>Przegląd sezonowy</h3>
-<p>Kompleksowa kontrola roweru: hamulce, napęd, koła, łożyska i ogumienie. Idealny start przed nowym sezonem.</p>
-</section>
-<section class="card">
-<div class="icon">2</div>
-<h3>Regulacja przerzutek i hamulców</h3>
-<p>Precyzyjne ustawienie, dzięki któremu biegi zmieniają się płynnie, a hamowanie jest pewne i przewidywalne.</p>
-</section>
-<section class="card">
-<div class="icon">3</div>
-<h3>Centrowanie kół</h3>
-<p>Usuwamy bicie obręczy i wyrównujemy naciąg szprych, aby koło pracowało równo i cicho.</p>
-</section>
-</div>
-<section class="about">
-<h2>O warsztacie</h2>
-<p>Mały Warsztat to kameralny serwis dla wszystkich, którzy lubią jeździć na sprawnym rowerze. Stawiamy na rzetelną pracę, jasne wyjaśnienia i rozwiązania, które służą na długo. Niezależnie od tego, czy dojeżdżasz do pracy, czy ruszasz na weekendową trasę – zadbamy, by Twój rower był gotowy do drogi.</p>
-</section>
-</div>
+<div class="grid-overlay" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+
+<nav>
+  <a href="#top" class="logo"><span class="logo-mark"></span>Nova Lab</a>
+  <ul>
+    <li><a class="link" href="#uslugi">Usługi</a></li>
+    <li><a class="link" href="#proces">Proces</a></li>
+    <li><a class="link" href="#kontakt">Kontakt</a></li>
+  </ul>
+  <a href="#kontakt" class="btn btn-primary btn-sm">Porozmawiajmy</a>
+</nav>
+
+<main id="top">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="container">
+      <div class="badge reveal"><span class="dot"></span>Przyjmujemy nowe projekty na kolejny kwartał</div>
+      <h1 class="reveal" style="--d:.1s">Sztuczna inteligencja, która <span class="gradient-text">naprawdę pracuje</span> dla Ciebie.</h1>
+      <p class="lead reveal" style="--d:.2s">Nova Lab to pracownia, w której pomysły zamieniają się w inteligentne narzędzia. Projektujemy asystentów, automatyzacje i modele dopasowane do sposobu, w jaki działa Twój zespół.</p>
+      <div class="cta-row reveal" style="--d:.3s">
+        <a href="#uslugi" class="btn btn-primary">Zobacz, co robimy →</a>
+        <a href="#proces" class="btn btn-ghost">Jak pracujemy</a>
+      </div>
+      <div class="stats reveal" style="--d:.4s">
+        <div class="stat"><strong data-count="120">0</strong><span>wdrożonych prototypów</span></div>
+        <div class="stat"><strong data-count="38">0</strong><span>godzin oszczędności tygodniowo</span></div>
+        <div class="stat"><strong data-count="97" data-suffix="%">0</strong><span>zadowolonych zespołów</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- USŁUGI -->
+  <section id="uslugi">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Usługi</span>
+        <h2>Trzy sposoby, by AI zaczęło działać od razu</h2>
+        <p>Każdy projekt zaczynamy od konkretnego problemu, a kończymy na narzędziu, z którego ludzie chcą korzystać.</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal" style="--d:0s">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></div>
+          <h3>Inteligentni asystenci</h3>
+          <p>Czatboty i asystenci głosowi, którzy znają Twoją firmę, odpowiadają klientom o każdej porze i przekazują sprawy ludziom we właściwym momencie.</p>
+          <div class="tags"><span>Czat</span><span>Baza wiedzy</span><span>Głos</span></div>
+        </article>
+        <article class="card reveal" style="--d:.12s">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+          <h3>Automatyzacja procesów</h3>
+          <p>Zamieniamy powtarzalne zadania w ciche, niezawodne przepływy pracy. Dokumenty, raporty i zgłoszenia obsługują się same.</p>
+          <div class="tags"><span>Przepływy</span><span>Integracje</span><span>Raporty</span></div>
+        </article>
+        <article class="card reveal" style="--d:.24s">
+          <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
+          <h3>Analiza i prognozy</h3>
+          <p>Modele, które wyłapują trendy w danych, przewidują popyt i podpowiadają decyzje, zanim problem stanie się widoczny.</p>
+          <div class="tags"><span>Dane</span><span>Modele</span><span>Pulpity</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCES -->
+  <section id="proces">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Proces</span>
+        <h2>Od pomysłu do działającego narzędzia w trzech krokach</h2>
+        <p>Krótko, przejrzyście i bez zbędnej biurokracji.</p>
+      </div>
+      <div class="steps">
+        <div class="step card reveal" style="--d:0s">
+          <div class="num"><span>01</span></div>
+          <h3>Odkrywanie</h3>
+          <p>Poznajemy Twój zespół, procesy i dane. Wybieramy jedno miejsce, w którym AI da najszybszy i najbardziej mierzalny efekt.</p>
+        </div>
+        <div class="step card reveal" style="--d:.12s">
+          <div class="num"><span>02</span></div>
+          <h3>Prototyp</h3>
+          <p>W ciągu kilku tygodni budujemy działającą wersję, testujemy ją z prawdziwymi użytkownikami i szlifujemy szczegóły.</p>
+        </div>
+        <div class="step card reveal" style="--d:.24s">
+          <div class="num"><span>03</span></div>
+          <h3>Wdrożenie</h3>
+          <p>Uruchamiamy rozwiązanie na stałe, szkolimy zespół i dbamy o to, żeby z czasem stawało się coraz mądrzejsze.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="kontakt">
+    <div class="container">
+      <div class="cta-box reveal">
+        <span class="eyebrow">Gotowi na start?</span>
+        <h2>Zbudujmy razem coś <span class="gradient-text">nowego</span>.</h2>
+        <p>Opowiedz nam o swoim pomyśle, a my pokażemy, jak sztuczna inteligencja może go przyspieszyć. Pierwsza rozmowa niczego nie zobowiązuje.</p>
+        <a href="#top" class="btn btn-primary">Umów rozmowę →</a>
+      </div>
+    </div>
+  </section>
 </main>
+
 <footer>
-<div class="wrap">
-<p><strong>Projekt edukacyjny. Firma i dane są fikcyjne.</strong></p>
-</div>
+  <div class="container">
+    <div class="foot">
+      <a href="#top" class="logo"><span class="logo-mark"></span>Nova Lab</a>
+      <ul>
+        <li><a href="#uslugi">Usługi</a></li>
+        <li><a href="#proces">Proces</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+      <span>© <span id="year">2026</span> Nova Lab. Wszystkie prawa zastrzeżone.</span>
+    </div>
+    <p class="note">Nova Lab jest marką fikcyjną. Strona ma charakter demonstracyjny, a wszystkie treści są przykładowe.</p>
+  </div>
 </footer>
+
+<script>
+  // Świecenie kursora i podświetlenie kart
+  const root = document.documentElement;
+  window.addEventListener('pointermove', (e) => {
+    root.style.setProperty('--mx', e.clientX + 'px');
+    root.style.setProperty('--my', e.clientY + 'px');
+  }, { passive: true });
+
+  document.querySelectorAll('.card').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--cx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--cy', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  // Licznik w statystykach
+  function countUp(el) {
+    const target = +el.dataset.count;
+    const suffix = el.dataset.suffix || '+';
+    const start = performance.now();
+    const dur = 1600;
+    (function tick(now) {
+      const p = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+
+  // Płynne pojawianie się sekcji
+  const items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          entry.target.querySelectorAll('[data-count]').forEach(countUp);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    items.forEach((el) => io.observe(el));
+  } else {
+    items.forEach((el) => el.classList.add('visible'));
+    document.querySelectorAll('[data-count]').forEach(countUp);
+  }
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
 </body>
 </html>
